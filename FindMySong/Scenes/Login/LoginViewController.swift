@@ -196,7 +196,7 @@ class LoginViewController: UIViewController {
         
         viewModel.navigateToHome = {[weak self] in
             DispatchQueue.main.async {
-                self?.navigateToSearch()
+                self?.navigateToHome()
             }
         }
         
@@ -306,9 +306,9 @@ class LoginViewController: UIViewController {
     }
     
     //MARK: - Navigation
-    private func navigateToSearch() {
-        let searchVC = SearchViewController()
-        navigationController?.pushViewController(searchVC, animated: true)
+    private func navigateToHome() {
+        let homeVC = HomeViewController()
+        navigationController?.pushViewController(homeVC, animated: true)
         
         if(!viewModel.hasBiometricPreference){
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {

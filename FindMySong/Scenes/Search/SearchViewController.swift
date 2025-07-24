@@ -63,23 +63,6 @@ class SearchViewController: UIViewController {
         return segmentedControl
     }()
     
-    let tabBar: UITabBar = {
-        let tabBar = UITabBar()
-        tabBar.translatesAutoresizingMaskIntoConstraints = false
-        
-        let search = UITabBarItem(title: "Search", image: UIImage(systemName: "magnifyingglass"), tag: 0)
-        let profile = UITabBarItem(title: "Profile", image: UIImage(systemName: "person"), tag: 1)
-        let settings = UITabBarItem(title: "Settings", image: UIImage(systemName: "gear"), tag: 2)
-        
-        tabBar.items = [search, profile, settings]
-        tabBar.selectedItem = search
-        tabBar.backgroundColor = .systemBackground
-        tabBar.isTranslucent = false
-        
-        return tabBar
-        
-    }()
-    
     let emptyIcon: UIImageView = {
         let imageView = UIImageView()
         imageView.image = UIImage(systemName: "square.dashed")
@@ -134,7 +117,7 @@ class SearchViewController: UIViewController {
         NSLayoutConstraint.activate([
             mainStackView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 32),
             mainStackView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -32),
-            mainStackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: -28)
+            mainStackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: -64)
         ])
         
         //MARK: TitleView
@@ -159,7 +142,7 @@ class SearchViewController: UIViewController {
         mainStackView.addArrangedSubview(searchBarView)
         
         NSLayoutConstraint.activate([
-            searchBar.topAnchor.constraint(equalTo: titleView.bottomAnchor, constant: 45),
+            searchBar.topAnchor.constraint(equalTo: titleView.bottomAnchor, constant: 32),
             searchBar.bottomAnchor.constraint(equalTo: searchBarView.bottomAnchor),
             searchBar.leadingAnchor.constraint(equalTo: mainStackView.leadingAnchor),
             searchBar.trailingAnchor.constraint(equalTo: mainStackView.trailingAnchor)
@@ -174,7 +157,7 @@ class SearchViewController: UIViewController {
         mainStackView.addArrangedSubview(segmentedControlView)
         
         NSLayoutConstraint.activate([
-            segmentedControl.topAnchor.constraint(equalTo: searchBarView.bottomAnchor),
+            segmentedControl.topAnchor.constraint(equalTo: searchBarView.bottomAnchor, constant: -8),
             segmentedControl.bottomAnchor.constraint(equalTo: segmentedControlView.bottomAnchor),
             segmentedControl.leadingAnchor.constraint(equalTo: mainStackView.leadingAnchor),
             segmentedControl.trailingAnchor.constraint(equalTo: mainStackView.trailingAnchor)
@@ -188,32 +171,17 @@ class SearchViewController: UIViewController {
         contentView.addSubview(emptyListMessage)
         
         mainStackView.addArrangedSubview(contentView)
-        
+                
         NSLayoutConstraint.activate([
-            emptyIcon.topAnchor.constraint(equalTo: segmentedControlView.bottomAnchor, constant: 200),
-            emptyIcon.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-            emptyIcon.leadingAnchor.constraint(equalTo: mainStackView.leadingAnchor),
-            emptyIcon.trailingAnchor.constraint(equalTo: mainStackView.trailingAnchor),
+            emptyIcon.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 160),
+            emptyIcon.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
             emptyIcon.heightAnchor.constraint(equalToConstant: 100),
+            emptyIcon.widthAnchor.constraint(equalToConstant: 100),
             
-            emptyListMessage.topAnchor.constraint(equalTo: emptyIcon.bottomAnchor, constant: 36),
-            emptyListMessage.bottomAnchor.constraint(equalTo: mainStackView.bottomAnchor),
-            emptyListMessage.leadingAnchor.constraint(equalTo: mainStackView.leadingAnchor),
-            emptyListMessage.trailingAnchor.constraint(equalTo: mainStackView.trailingAnchor)
-        ])
-        
-        //MARK: TabBarView
-        let tabBarView = UIView()
-        
-        tabBarView.addSubview(tabBar)
-        
-        mainStackView.addArrangedSubview(tabBarView)
-        
-        NSLayoutConstraint.activate([
-            tabBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tabBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tabBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            tabBar.heightAnchor.constraint(equalToConstant: 50)
+            emptyListMessage.topAnchor.constraint(equalTo: emptyIcon.bottomAnchor, constant: 16),
+            emptyListMessage.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            emptyListMessage.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            emptyListMessage.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
     }
 }
