@@ -8,15 +8,16 @@
 import UIKit
 import WebKit
 
-protocol SpotifyWebViewControllerDelegate: AnyObject {
-    func spotifyWebViewController(_ controller: SpotifyWebViewController, didReceiveCode code: String)
+protocol SpotifyLoginViewControllerDelegate: AnyObject {
+    func spotifyLoginViewController(_ controller: SpotifyLoginViewController, didReceiveCode code: String)
 }
 
-class SpotifyWebViewController: UIViewController, WKNavigationDelegate {
+class SpotifyLoginViewController: UIViewController, WKNavigationDelegate {
     
     private var webView: WKWebView!
+    private let viewModel = SpotifyLoginViewModel()
     
-    weak var delegate: SpotifyWebViewControllerDelegate?
+    weak var delegate: SpotifyLoginViewControllerDelegate?
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -36,7 +37,7 @@ class SpotifyWebViewController: UIViewController, WKNavigationDelegate {
             webView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         
-        if let url = SpotifyService.shared.getSpotifyAuthURL() as URL? {
+        if let url = viewModel.authURL {
             webView.load(URLRequest(url: url))
         }
     }
@@ -49,15 +50,12 @@ class SpotifyWebViewController: UIViewController, WKNavigationDelegate {
             return
         }
         
-        let service = SpotifyService.shared
-        
-        if service.isSpotifyCallbackUrlValid(url),
-           let code = service.getSpotifyAccessCode(from: url) {
-            
-            delegate?.spotifyWebViewController(self, didReceiveCode: code)
+        if let code = viewModel.handleRedirectURL(url) {
+            delegate?.spotifyLoginViewController(self, didReceiveCode: code)
             dismiss(animated: true)
             decisionHandler(.cancel)
-        } else {
+        }
+        else {
             decisionHandler(.allow)
         }
     }
