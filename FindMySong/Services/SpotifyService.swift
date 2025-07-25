@@ -67,8 +67,6 @@ final class SpotifyService {
         }
         
         let (data, _) = try await URLSession.shared.data(for: request)
-        
-        print(data)
               
         guard let tokens = self.parseRefreshResponse(with: data) else {
             throw NSError(domain: "Invalid Response", code: -1)
@@ -83,6 +81,30 @@ final class SpotifyService {
     
     func getSpotifyAccessCode(from url: URL) -> String? {
         return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "code" })?.value
+    }
+    
+    func search(about query: String, for type: SearchType, with accessToken: String) async throws -> SearchResponse {
+        guard let encodedQuery = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
+            throw NSError(domain: "Invalid Query", code: -1)
+        }
+        
+        let endpoint = "https://api.spotify.com/v1/search?q=\(encodedQuery)&type=\(type.rawValue)&limit=20"
+        
+        guard let url = URL(string: endpoint) else {
+            throw NSError(domain: "Invalid Endpoint", code: -1)
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        
+        let (data, _) = try await URLSession.shared.data(for: request)
+        
+        guard let searchResponse = self.parseSearchResponse(with:data) else {
+            throw NSError(domain: "Invalid Response", code: -1)
+        }
+        
+        return searchResponse
     }
     
     // MARK: - Private Helpers
@@ -153,6 +175,19 @@ final class SpotifyService {
         }
         let refreshToken = json["refresh_token"] as? String
         return (accessToken, refreshToken)
+    }
+    
+    private func parseSearchResponse(with data: Data) -> SearchResponse? {
+        let decoder = JSONDecoder()
+        
+        do {
+            let response = try decoder.decode(SearchResponse.self, from: data)
+            return response
+        } catch {
+            print("Error parsing: \(error)")
+            return nil
+        }
+        
     }
 }
 

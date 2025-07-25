@@ -2,7 +2,11 @@ import UIKit
 
 class SearchViewController: UIViewController {
     
-    let titleLabel: UILabel = {
+    private let viewModel = SearchViewModel()
+    
+    private var data: [SearchResultItem] = []
+    
+    private let titleLabel: UILabel = {
         let titleLabel = UILabel()
         
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -23,7 +27,7 @@ class SearchViewController: UIViewController {
         return titleLabel
     }()
     
-    let searchBar: UISearchBar = {
+    private let searchBar: UISearchBar = {
         let searchBar = UISearchBar()
         searchBar.placeholder = "Find your favorite song, band or album"
         searchBar.searchBarStyle = .minimal
@@ -53,7 +57,7 @@ class SearchViewController: UIViewController {
         return searchBar
     }()
     
-    let segmentedControl: UISegmentedControl = {
+    private let segmentedControl: UISegmentedControl = {
         let items = ["Band", "Song", "Album"]
         let segmentedControl = UISegmentedControl(items: items)
         
@@ -63,7 +67,7 @@ class SearchViewController: UIViewController {
         return segmentedControl
     }()
     
-    let emptyIcon: UIImageView = {
+    private let emptyIcon: UIImageView = {
         let imageView = UIImageView()
         imageView.image = UIImage(systemName: "square.dashed")
         
@@ -80,10 +84,10 @@ class SearchViewController: UIViewController {
         return imageView
     }()
     
-    let emptyListMessage: UILabel = {
+    private let emptyListMessage: UILabel = {
         let label = UILabel()
         label.text = "Nothing here. Try searching for a song."
-     
+        
         label.font = .systemFont(ofSize: 17, weight: .semibold)
         label.textAlignment = .center
         label.numberOfLines = 0
@@ -99,12 +103,53 @@ class SearchViewController: UIViewController {
         return label
     }()
     
+    private let loadingView: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        view.backgroundColor = .systemBackground
+        view.isHidden = true
+        return view
+    }()
+    
+    private let spinner: UIActivityIndicatorView = {
+        let spinner = UIActivityIndicatorView(style: .large)
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        spinner.hidesWhenStopped = true
+        return spinner
+    }()
+    
+    private let emptyStateView: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        view.backgroundColor = .systemBackground
+        view.isHidden = false
+        
+        return view
+    }()
+    
+    private let tableView: UITableView = {
+        let tableView = UITableView()
+        tableView.translatesAutoresizingMaskIntoConstraints = false
+        tableView.isHidden = true
+        return tableView
+    }()
+    
+    
+    //MARK: - viewDidLoad
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        searchBar.delegate = self
+        segmentedControl.addTarget(self, action: #selector(onSearchTypeChange), for: .valueChanged)
+        tableView.dataSource = self
+        tableView.register(MusicCell.self, forCellReuseIdentifier: "MusicCell")
+        tableView.rowHeight = UITableView.automaticDimension
+        tableView.estimatedRowHeight = 200
+        
         view.backgroundColor = .systemBackground
         navigationItem.hidesBackButton = true
         
-        // MARK: - Stack View Principal
+        // MARK:  Stack View Principal
         let mainStackView = UIStackView()
         mainStackView.axis = .vertical
         mainStackView.spacing = 0
@@ -117,15 +162,21 @@ class SearchViewController: UIViewController {
         NSLayoutConstraint.activate([
             mainStackView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 32),
             mainStackView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -32),
-            mainStackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: -64)
+            mainStackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            mainStackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
         
         //MARK: TitleView
         let titleView = UIView()
         
-        titleView.addSubview(titleLabel)
-        
         mainStackView.addArrangedSubview(titleView)
+        
+        NSLayoutConstraint.activate([
+            titleView.topAnchor.constraint(equalTo: mainStackView.topAnchor, constant: -64),
+            titleView.heightAnchor.constraint(equalToConstant: 32)
+        ])
+        
+        titleView.addSubview(titleLabel)
         
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: titleView.topAnchor),
@@ -167,21 +218,117 @@ class SearchViewController: UIViewController {
         
         let contentView = UIView()
         
-        contentView.addSubview(emptyIcon)
-        contentView.addSubview(emptyListMessage)
+        contentView.addSubview(emptyStateView)
+        
+        emptyStateView.addSubview(emptyIcon)
+        emptyStateView.addSubview(emptyListMessage)
+        
+        contentView.addSubview(loadingView)
+        
+        loadingView.addSubview(spinner)
+        
+        contentView.addSubview(tableView)
         
         mainStackView.addArrangedSubview(contentView)
-                
+        
         NSLayoutConstraint.activate([
+            contentView.bottomAnchor.constraint(equalTo: mainStackView.bottomAnchor),
+            
+            emptyStateView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            emptyStateView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            emptyStateView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            emptyStateView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            
             emptyIcon.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 160),
             emptyIcon.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
             emptyIcon.heightAnchor.constraint(equalToConstant: 100),
             emptyIcon.widthAnchor.constraint(equalToConstant: 100),
             
-            emptyListMessage.topAnchor.constraint(equalTo: emptyIcon.bottomAnchor, constant: 16),
+            emptyListMessage.topAnchor.constraint(equalTo: contentView.topAnchor),
             emptyListMessage.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             emptyListMessage.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            emptyListMessage.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+            emptyListMessage.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            
+            loadingView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            loadingView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            loadingView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            loadingView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            
+            spinner.centerXAnchor.constraint(equalTo: loadingView.centerXAnchor),
+            spinner.centerYAnchor.constraint(equalTo: loadingView.centerYAnchor),
+            
+            tableView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            tableView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            tableView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
         ])
+        
+        bindWithViewModel()
+    }
+    
+    //MARK: - ViewModelBind
+    private func bindWithViewModel() {
+        viewModel.showLoading = { [weak self] showLoading in
+            DispatchQueue.main.async {
+                self?.showLoading(showLoading)
+            }
+        }
+        
+        viewModel.showEmptyState = { [weak self] showEmptyState in
+            DispatchQueue.main.async {
+                self?.showEmptyState(showEmptyState)
+            }
+        }
+        
+        viewModel.onDataUpdate = { [weak self] results in
+            DispatchQueue.main.async {
+                self?.data = results
+                self?.tableView.isHidden = results.isEmpty
+                self?.tableView.reloadData()
+            }
+        }
+        
+    }
+    
+    private func showLoading(_ show: Bool) {
+        loadingView.isHidden = !show
+        show ? spinner.startAnimating() : spinner.stopAnimating()
+    }
+    
+    private func showEmptyState(_ show: Bool) {
+        emptyStateView.isHidden = !show
+    }
+    
+    @objc private func onSearchTypeChange(_ sender: UISegmentedControl){
+        viewModel.onSearchTypeChange(sender.selectedSegmentIndex)
+        
+        if let searchText = searchBar.text {
+            viewModel.onSearchTextChange(searchText)
+        }
+    }
+}
+
+extension SearchViewController: UISearchBarDelegate {
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String){
+        viewModel.onSearchTextChange(searchText)
+    }
+}
+
+extension SearchViewController: UITableViewDataSource {
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        return data.count
+    }
+    
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let item = data[indexPath.row]
+        let cell = tableView.dequeueReusableCell(withIdentifier: "MusicCell", for: indexPath) as! MusicCell
+        
+        cell.titleLabel.text = item.title
+        
+        cell.subtitleLabel.text = item.subtitle
+
+        cell.setImage(from: item.image)
+        
+        return cell
     }
 }
