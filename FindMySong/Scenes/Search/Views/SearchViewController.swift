@@ -4,7 +4,7 @@ class SearchViewController: UIViewController {
     
     private let viewModel = SearchViewModel()
     
-    private var data: [SearchResultItem] = []
+    private var data: [MusicCellViewModel] = []
     
     private let titleLabel: UILabel = {
         let titleLabel = UILabel()
@@ -141,13 +141,17 @@ class SearchViewController: UIViewController {
         
         searchBar.delegate = self
         segmentedControl.addTarget(self, action: #selector(onSearchTypeChange), for: .valueChanged)
+        
         tableView.dataSource = self
+        tableView.delegate = self
         tableView.register(MusicCell.self, forCellReuseIdentifier: "MusicCell")
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 200
         
+        self.hidesBottomBarWhenPushed = true
+        navigationItem.backButtonTitle = "Search"
+        
         view.backgroundColor = .systemBackground
-        navigationItem.hidesBackButton = true
         
         // MARK:  Stack View Principal
         let mainStackView = UIStackView()
@@ -172,7 +176,7 @@ class SearchViewController: UIViewController {
         mainStackView.addArrangedSubview(titleView)
         
         NSLayoutConstraint.activate([
-            titleView.topAnchor.constraint(equalTo: mainStackView.topAnchor, constant: -64),
+            titleView.topAnchor.constraint(equalTo: mainStackView.topAnchor),
             titleView.heightAnchor.constraint(equalToConstant: 32)
         ])
         
@@ -280,14 +284,26 @@ class SearchViewController: UIViewController {
             }
         }
         
-        viewModel.onDataUpdate = { [weak self] results in
+        viewModel.onDataUpdate = { [weak self] cellViewModels in
             DispatchQueue.main.async {
-                self?.data = results
-                self?.tableView.isHidden = results.isEmpty
+                self?.data = cellViewModels
+                self?.tableView.isHidden = cellViewModels.isEmpty
                 self?.tableView.reloadData()
             }
         }
         
+        viewModel.onItemSelected = {[weak self] item in
+            let searchDetailsVC = SearchDetailsViewController()
+            searchDetailsVC.viewModel = SearchDetailsViewModel(item: item)
+            self?.navigationController?.pushViewController(searchDetailsVC, animated: true)
+        }
+        
+    }
+    
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.setNavigationBarHidden(true, animated: false)
     }
     
     private func showLoading(_ show: Bool) {
@@ -314,21 +330,24 @@ extension SearchViewController: UISearchBarDelegate {
     }
 }
 
-extension SearchViewController: UITableViewDataSource {
+extension SearchViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return data.count
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let item = data[indexPath.row]
+        let viewModel = data[indexPath.row]
         let cell = tableView.dequeueReusableCell(withIdentifier: "MusicCell", for: indexPath) as! MusicCell
         
-        cell.titleLabel.text = item.title
-        
-        cell.subtitleLabel.text = item.subtitle
-
-        cell.setImage(from: item.image)
+        cell.titleLabel.text = viewModel.title
+        cell.subtitleLabel.text = viewModel.subtitle
+        cell.setImage(from: viewModel.imageURL)
         
         return cell
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        viewModel.selectItem(at: indexPath.row)
     }
 }

@@ -12,12 +12,16 @@ final class SearchViewModel {
     //MARK: - View Bindings
     var showLoading: ((Bool) -> Void)?
     var showEmptyState: ((Bool) -> Void)?
-    var onDataUpdate: (([SearchResultItem]) -> Void)?
+    var onDataUpdate: (([MusicCellViewModel]) -> Void)?
+    var onItemSelected: ((SearchResultItem) -> Void)?
     
     private let spotifyService = SpotifyService.shared
     
     private var results: [SearchResultItem] = []
+    private var cellViewModels: [MusicCellViewModel] = []
+    
     private var currentSearchType: SearchType = .track
+    private var currentSelectedItem: SearchResultItem?
     
     func search(about query: String, for type: SearchType,) {
         self.results = []
@@ -40,8 +44,10 @@ final class SearchViewModel {
                 let response = try await spotifyService.search(about: query, for: type, with: accessToken)
                 
                 let items = self.parseResponseToSearchResultItems(response, type: type)
+                
                 self.results = items
-                self.onDataUpdate?(items)
+                self.cellViewModels = items.map { MusicCellViewModel(item: $0) }
+                self.onDataUpdate?(cellViewModels)
                 
                 if items.isEmpty {
                     self.results = []
@@ -52,6 +58,11 @@ final class SearchViewModel {
             }
             
         }
+    }
+    
+    func selectItem(at index: Int){
+        currentSelectedItem = results[index]
+        onItemSelected?(results[index])
     }
     
     func onSearchTypeChange(_ index: Int) {
