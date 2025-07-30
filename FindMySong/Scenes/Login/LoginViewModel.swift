@@ -22,18 +22,19 @@ final class LoginViewModel {
     
     // MARK: - Public Methods
     func attemptBiometricLogin() {
-        guard hasBiometricPreference else { return }
-
-        if(hasBiometricPreference){
-            BiometryService.shared.authenticateUser {result in
-                switch result {
-                case .success:
-                    self.handleBiometricSuccess()
-                default:
-                    self.handleLoginError()
-                }
+        let didLogout = UserDefaults.standard.bool(forKey: "loggedOut")
+        
+        guard hasBiometricPreference, !didLogout  else { return }
+        
+        BiometryService.shared.authenticateUser {result in
+            switch result {
+            case .success:
+                self.handleBiometricSuccess()
+            default:
+                self.handleLoginError()
             }
         }
+        
     }
     
     // MARK: - Token Handling
@@ -78,6 +79,8 @@ final class LoginViewModel {
         let refreshSaved = KeyChainService.create(value: refreshToken, forKey: "refreshToken")
         
         guard accessSaved, refreshSaved else { return }
+        
+        UserDefaults.standard.set(false, forKey: "loggedOut")
         
         navigateToHome?()
     }

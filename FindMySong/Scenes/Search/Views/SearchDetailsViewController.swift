@@ -166,17 +166,8 @@ class SearchDetailsViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(false, animated: false)
-        
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = .systemBackground
-        
-        appearance.shadowColor = UIColor.black.withAlphaComponent(0.2)
-        
-        navigationController?.navigationBar.standardAppearance = appearance
-        navigationController?.navigationBar.scrollEdgeAppearance = appearance
+        navigationController?.applyDefaultNavigationBarAppearance()
     }
-    
     
     private func configureView() {
         titleLabel.text = viewModel.title

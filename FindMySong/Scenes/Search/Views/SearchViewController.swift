@@ -148,7 +148,6 @@ class SearchViewController: UIViewController {
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 200
         
-        self.hidesBottomBarWhenPushed = true
         navigationItem.backButtonTitle = "Search"
         
         view.backgroundColor = .systemBackground
@@ -294,12 +293,11 @@ class SearchViewController: UIViewController {
         
         viewModel.onItemSelected = {[weak self] item in
             let searchDetailsVC = SearchDetailsViewController()
+            searchDetailsVC.hidesBottomBarWhenPushed = true
             searchDetailsVC.viewModel = SearchDetailsViewModel(item: item)
             self?.navigationController?.pushViewController(searchDetailsVC, animated: true)
         }
-        
     }
-    
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)

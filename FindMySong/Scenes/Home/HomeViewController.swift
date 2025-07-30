@@ -24,7 +24,7 @@ final class HomeViewController: UITabBarController {
         let profileVC = UIViewController()
         profileVC.tabBarItem = UITabBarItem(title: "Profile", image: UIImage(systemName: "person"), tag: 1)
         
-        let settingsVC = UIViewController()
+        let settingsVC = SettingsViewController()
         settingsVC.tabBarItem = UITabBarItem(title: "Settings", image: UIImage(systemName: "gear"), tag: 2)
         
         viewControllers = [
