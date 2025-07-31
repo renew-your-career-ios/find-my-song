@@ -8,17 +8,20 @@
 import UIKit
 import WebKit
 
+// MARK: - Delegate Protocol
 protocol SpotifyLoginViewControllerDelegate: AnyObject {
     func spotifyLoginViewController(_ controller: SpotifyLoginViewController, didReceiveCode code: String)
 }
 
 class SpotifyLoginViewController: UIViewController, WKNavigationDelegate {
     
+    // MARK: - Properties
     private var webView: WKWebView!
     private let viewModel = SpotifyLoginViewModel()
     
     weak var delegate: SpotifyLoginViewControllerDelegate?
     
+    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Login with Spotify"
@@ -42,7 +45,7 @@ class SpotifyLoginViewController: UIViewController, WKNavigationDelegate {
         }
     }
     
-    // MARK: - Interceptor method
+    // MARK: - WKNavigationDelegate
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         
         guard let url = navigationAction.request.url else {

@@ -5,18 +5,23 @@
 //  Created by henrique.cisi on 28/07/25.
 //
 
+
 import Foundation
 import UIKit
 
 final class SearchDetailsViewModel {
+    
+    // MARK: - Properties
+    
     private let item: SearchResultItem
     
-    //MARK: - init
+    // MARK: - Init
+    
     init(item: SearchResultItem) {
         self.item = item
     }
     
-    //MARK: - Computed Properties
+    // MARK: - Computed Properties
     var title: String {
         switch item {
         case .album(let album): return album.name ?? ""
@@ -68,7 +73,7 @@ final class SearchDetailsViewModel {
         }
     }
     
-    //MARK: Helper
+    // MARK: - Helper
     static func formatFollowers(_ number: Int) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal

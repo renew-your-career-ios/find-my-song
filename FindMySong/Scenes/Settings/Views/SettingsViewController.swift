@@ -9,9 +9,12 @@ import Foundation
 import UIKit
 
 final class SettingsViewController: UIViewController {
+    // MARK: - Properties
     
     private let viewModel = SettingsViewModel()
     private var items: [SettingsCellViewModel] = []
+    
+    // MARK: - Computed Properties
     
     private let tableView: UITableView = {
         let tableView = UITableView()
@@ -29,14 +32,14 @@ final class SettingsViewController: UIViewController {
         return button
     }()
     
-    //MARK: - viewDidLoad
+    //MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         
         title = "Settings"
         view.backgroundColor = .systemBackground
         
-        // MARK:  Stack View Principal
+        // MARK: Main Stack View Setup
         let mainStackView = UIStackView()
         
         mainStackView.axis = .vertical
@@ -53,7 +56,7 @@ final class SettingsViewController: UIViewController {
             mainStackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
         
-        //MARK: SpacerView
+        //MARK: Spacer
         let spacerView = UIView()
         spacerView.translatesAutoresizingMaskIntoConstraints = false
         spacerView.heightAnchor.constraint(equalToConstant: 32).isActive = true
@@ -73,7 +76,7 @@ final class SettingsViewController: UIViewController {
             tableView.trailingAnchor.constraint(equalTo: mainStackView.trailingAnchor),
         ])
         
-        //MARK: LogoutButton
+        //MARK: Logout Button
         view.addSubview(logoutButton)
         
         NSLayoutConstraint.activate([
@@ -87,16 +90,14 @@ final class SettingsViewController: UIViewController {
         bindWithViewModel()
     }
     
-    
-    //MARK: - viewDidLoad
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         
         navigationController?.applyDefaultNavigationBarAppearance()
     }
     
-    //MARK: - configureView
-    func configureView() {
+    // MARK: - Private Methods
+    private func configureView() {
         items = viewModel.cellViewModels
         tableView.isHidden = false
         tableView.reloadData()
@@ -104,15 +105,19 @@ final class SettingsViewController: UIViewController {
         logoutButton.addTarget(self, action: #selector(onLogoutPressed), for: .touchUpInside)
     }
     
-    @objc func onLogoutPressed(){
-        viewModel.logout()
-    }
+    
+
     
     //MARK: - ViewModelBind
     func bindWithViewModel() {
         viewModel.onLogoutSuccess = { [weak self] in
             self?.navigateToLoginScreen()
         }
+    }
+    
+    // MARK: - Actions
+    @objc func onLogoutPressed(){
+        viewModel.logout()
     }
     
     func navigateToLoginScreen() {
@@ -129,6 +134,8 @@ final class SettingsViewController: UIViewController {
         }
     }
 }
+
+// MARK: - UITableViewDataSource
 
 extension SettingsViewController:  UITableViewDataSource{
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -155,6 +162,8 @@ extension SettingsViewController:  UITableViewDataSource{
         return cell
     }
 }
+
+// MARK: - UITableViewDelegate
 
 extension SettingsViewController:  UITableViewDelegate{
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

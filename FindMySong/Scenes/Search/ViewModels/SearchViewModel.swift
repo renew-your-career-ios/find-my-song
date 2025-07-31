@@ -9,13 +9,14 @@ import Foundation
 
 final class SearchViewModel {
     
-    //MARK: - View Bindings
+    // MARK: - View Bindings
     var showLoading: ((Bool) -> Void)?
     var showEmptyState: ((Bool) -> Void)?
     var onDataUpdate: (([MusicCellViewModel]) -> Void)?
     var onItemSelected: ((SearchResultItem) -> Void)?
     var onSearchTypeChanged: ((Int) -> Void)?
     
+    // MARK: - Private Properties
     private let spotifyService = SpotifyService.shared
     
     private var results: [SearchResultItem] = []
@@ -24,14 +25,15 @@ final class SearchViewModel {
     private var currentSearchType: SearchType = .track
     private var currentSelectedItem: SearchResultItem?
     
-    func search(about query: String, for type: SearchType,) {
+    // MARK: - Public Methods
+    func search(about query: String, for type: SearchType) {
         self.results = []
         self.onDataUpdate?([])
         
         showLoading?(true)
         showEmptyState?(false)
         
-        Task {[weak self] in
+        Task { [weak self] in
             guard let self else { return }
             
             defer {
@@ -57,7 +59,6 @@ final class SearchViewModel {
                 }
                 
             }
-            
         }
     }
     
@@ -81,7 +82,7 @@ final class SearchViewModel {
         onSearchTypeChanged?(index)
     }
     
-    func onSearchTextChange(_ searchText: String, ){
+    func onSearchTextChange(_ searchText: String) {
         if searchText.isEmpty {
             self.results = []
             self.onDataUpdate?([])
@@ -93,11 +94,12 @@ final class SearchViewModel {
         }
     }
     
-    private func parseResponseToSearchResultItems(_ response: SearchResponse, type:SearchType) -> [SearchResultItem]{
+    // MARK: - Private Methods
+    private func parseResponseToSearchResultItems(_ response: SearchResponse, type: SearchType) -> [SearchResultItem] {
         switch type {
-        case .album: return response.albums?.items.map {.album($0)} ?? []
-        case .artist: return response.artists?.items.map {.artist($0)} ?? []
-        case .track: return response.tracks?.items.map {.track($0)} ?? []
+        case .album: return response.albums?.items.map { .album($0) } ?? []
+        case .artist: return response.artists?.items.map { .artist($0) } ?? []
+        case .track: return response.tracks?.items.map { .track($0) } ?? []
         }
     }
 }

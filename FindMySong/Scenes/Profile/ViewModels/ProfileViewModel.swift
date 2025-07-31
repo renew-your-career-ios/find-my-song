@@ -9,14 +9,19 @@ import os
 
 @MainActor
 final class ProfileViewModel: ObservableObject {
+    // MARK: - Published Properties
     @Published var profile: UserProfile?
     @Published var favoriteTracks: [FavoriteTrack] = []
     @Published var favoriteArtists: [FavoriteArtist] = []
     
     @Published var isLoading: Bool = true
     
+    // MARK: - Private Properties
+    
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "FindMySong", category: "ProfileViewModel")
     
+    // MARK: - Data Loading
+
     func loadAllData() async {
         isLoading = true
         do {

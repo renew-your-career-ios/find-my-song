@@ -7,10 +7,13 @@
 import Foundation
 
 struct MusicCellViewModel {
+    // MARK: - Properties
+    
     let title: String
     let subtitle: String
     let imageURL: String
     
+    // MARK: - Init
     init(item: SearchResultItem) {
         switch item {
         case .album(let album):

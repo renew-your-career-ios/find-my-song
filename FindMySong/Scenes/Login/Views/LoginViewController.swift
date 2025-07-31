@@ -67,7 +67,7 @@ class LoginViewController: UIViewController {
         return alert
     }
     
-    // MARK: - viewDidLoad
+    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -174,6 +174,21 @@ class LoginViewController: UIViewController {
         bindWithViewModel()
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        view.backgroundColor = .systemBackground
+        
+        if viewModel.canAttemptBiometricLogin {
+            viewModel.attemptBiometricLogin()
+        }
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        containerView.layoutIfNeeded()
+        setupTextWithGradient()
+    }
+    
     //MARK: - ViewModelBind
     private func bindWithViewModel() {
         viewModel.showLoading = { [weak self] showLoading in
@@ -201,25 +216,8 @@ class LoginViewController: UIViewController {
         }
         
     }
-    
-    
-    // MARK: - viewDidAppear
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        view.backgroundColor = .systemBackground
-        
-        if viewModel.canAttemptBiometricLogin {
-            viewModel.attemptBiometricLogin()
-        }
-    }
-    
-    // MARK: - viewDidLayoutSubviews
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        containerView.layoutIfNeeded()
-        setupTextWithGradient()
-    }
-    
+
+    // MARK: - Setup Methods
     private func setupTextWithGradient() {
         containerView.subviews.forEach { $0.removeFromSuperview() }
         containerView.layer.sublayers?.forEach { $0.removeFromSuperlayer() }
@@ -291,7 +289,7 @@ class LoginViewController: UIViewController {
         containerView.layer.addSublayer(gradientLayer)
     }
     
-    //  MARK: - Button Methods
+    // MARK: - Actions
     @objc private func onLoginWithSpotifyPressed() {
         let webVC = SpotifyLoginViewController()
         webVC.delegate = self
@@ -301,13 +299,12 @@ class LoginViewController: UIViewController {
         present(nav, animated: true)
     }
     
-    //MARK: - Loading
+    // MARK: - State Handling
     private func showLoading(_ show: Bool) {
         loadingView.isHidden = !show
         show ? spinner.startAnimating() : spinner.stopAnimating()
     }
     
-    //MARK: - Navigation
     private func navigateToHome() {
         let homeVC = HomeViewController()
         navigationController?.pushViewController(homeVC, animated: true)
@@ -319,7 +316,6 @@ class LoginViewController: UIViewController {
         }
     }
     
-    // MARK: - Error Handlers
     private func handleLoginError() {
         present(loginErrorAlert, animated: true)
     }

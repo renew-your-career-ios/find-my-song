@@ -6,10 +6,14 @@
 //
 
 struct SettingsCellViewModel {
+    // MARK: - Properties
+    
     let type: SettingsItemType
     let title: String
     let detail: String?
     let showChevron: Bool
+    
+    // MARK: - Init
     
     init(model: SettingsModel) {
         self.type = model.type

@@ -7,7 +7,6 @@
 
 import Foundation
 
-// MARK: - Track
 struct Track: Codable {
     let album: Album?
     let artists: [Artist]?

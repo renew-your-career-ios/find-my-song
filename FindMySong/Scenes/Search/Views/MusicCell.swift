@@ -9,6 +9,7 @@ import UIKit
 
 class MusicCell: UITableViewCell {
     
+    //MARK: - Computed properties
     let albumImageView: UIImageView = {
         let imageView = UIImageView()
         imageView.backgroundColor = UIColor.systemGray4
@@ -59,7 +60,7 @@ class MusicCell: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
-    // MARK: - Layout
+    // MARK: - Setup Layout
     private func setupConstraints() {
         NSLayoutConstraint.activate([
             albumImageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),

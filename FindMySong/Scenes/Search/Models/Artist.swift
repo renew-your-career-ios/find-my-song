@@ -7,7 +7,6 @@
 
 import Foundation
 
-// MARK: - Artist
 struct Artist: Codable {
     let externalUrls: ExternalUrls?
     let followers: Followers?

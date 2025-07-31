@@ -11,7 +11,7 @@ class SearchDetailsViewController: UIViewController {
     
     var viewModel: SearchDetailsViewModel!
     
-    // MARK: - UI Components
+    // MARK: - Computed Properties
     let spotifyLogo: UIImageView = {
         let imageView = UIImageView(image: UIImage(named: "spotify_logo"))
         
@@ -70,12 +70,12 @@ class SearchDetailsViewController: UIViewController {
         return button
     }()
     
-    // MARK: - viewDidLoad
+    // MARK: - Lyfecicle
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         
-        //MARK: Main Stack View
+        // MARK: Main Stack View Setup
         let mainStackView = UIStackView()
         mainStackView.axis = .vertical
         mainStackView.translatesAutoresizingMaskIntoConstraints = false
@@ -91,11 +91,11 @@ class SearchDetailsViewController: UIViewController {
         ])
         
         
-        //MARK: Spotify Logo
+        // MARK: Spotify Logo Container
         let logoContainer = UIView()
         logoContainer.translatesAutoresizingMaskIntoConstraints = false
         logoContainer.addSubview(spotifyLogo)
-
+        
         NSLayoutConstraint.activate([
             spotifyLogo.leadingAnchor.constraint(equalTo: logoContainer.leadingAnchor),
             spotifyLogo.topAnchor.constraint(equalTo: logoContainer.topAnchor),
@@ -103,17 +103,17 @@ class SearchDetailsViewController: UIViewController {
             spotifyLogo.heightAnchor.constraint(equalToConstant: 34),
             spotifyLogo.widthAnchor.constraint(equalToConstant: 123)
         ])
-
+        
         mainStackView.addArrangedSubview(logoContainer)
         
         mainStackView.setCustomSpacing(32, after: logoContainer)
         
-        //MARK: Album Image
+        // MARK: Album Image
         mainStackView.addArrangedSubview(albumLogo)
         
         mainStackView.setCustomSpacing(32, after: albumLogo)
-
-        // MARK: - TextContaine
+        
+        // MARK: Text Container
         mainStackView.addArrangedSubview(titleLabel)
         
         mainStackView.setCustomSpacing(16, after: titleLabel)
@@ -126,6 +126,8 @@ class SearchDetailsViewController: UIViewController {
         
         mainStackView.setCustomSpacing(96, after: descriptionLabel)
         
+        
+        // MARK: Button
         mainStackView.addArrangedSubview(openWithSpotifyButton)
         
         NSLayoutConstraint.activate([
@@ -137,12 +139,13 @@ class SearchDetailsViewController: UIViewController {
         configureView()
     }
     
-    //MARK: viewWillAppear
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(false, animated: false)
         navigationController?.applyDefaultNavigationBarAppearance()
     }
+    
+    // MARK: - Private Methods
     
     private func configureView() {
         titleLabel.text = viewModel.title

@@ -8,7 +8,11 @@
 import SwiftUI
 
 struct FavoriteSongsSection: View {
+    // MARK: - Properties
+    
     let trackList: [FavoriteTrack]
+    
+    // MARK: - Body
     
     var body: some View {
         VStack {

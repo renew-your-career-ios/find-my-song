@@ -8,6 +8,8 @@
 import Foundation
 
 final class LogoutService {
+    // MARK: - Public Methods
+    
     func logout(completion: @escaping (Bool) -> Void) {
         
         let accessTokenDeleted = KeyChainService.delete(forKey: "accessToken")

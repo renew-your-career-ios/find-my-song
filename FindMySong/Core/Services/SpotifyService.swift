@@ -35,6 +35,9 @@ final class SpotifyService {
     
     
     // MARK: - Public Methods
+    
+
+    // MARK: - Auth
     func getSpotifyAuthURL() -> URL? {
         var components = URLComponents(string: authorizeBaseURL)
         components?.queryItems = [
@@ -68,7 +71,7 @@ final class SpotifyService {
         }
         
         let (data, _) = try await URLSession.shared.data(for: request)
-              
+        
         guard let tokens = self.parseRefreshResponse(with: data) else {
             throw NSError(domain: "Invalid Response", code: -1)
         }
@@ -83,6 +86,8 @@ final class SpotifyService {
     func getSpotifyAccessCode(from url: URL) -> String? {
         return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "code" })?.value
     }
+    
+    // MARK: - Search
     
     func search(about query: String, for type: SearchType, with accessToken: String) async throws -> SearchResponse {
         guard let encodedQuery = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
@@ -108,8 +113,10 @@ final class SpotifyService {
         return searchResponse
     }
     
+    // MARK: - Profile
+    
     func fetchUserProfile(with accessToken: String) async throws -> UserProfile {
-
+        
         let endpoint = "https://api.spotify.com/v1/me"
         
         guard let url = URL(string: endpoint) else {
@@ -131,41 +138,41 @@ final class SpotifyService {
     
     func fetchFavoriteTracks(with accessToken: String) async throws -> [FavoriteTrack] {
         let endpoint = "https://api.spotify.com/v1/me/top/tracks?limit=5"
-
+        
         guard let url = URL(string: endpoint) else {
             throw NSError(domain: "Invalid Endpoint", code: -1)
         }
-
+        
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-
+        
         let (data, _) = try await URLSession.shared.data(for: request)
-
+        
         guard let response = self.parseFavoriteTracksResponse(with: data) else {
             throw NSError(domain: "Invalid Response", code: -1)
         }
-
+        
         return response.items
     }
     
     func fetchFavoriteArtists(with accessToken: String) async throws -> [FavoriteArtist] {
         let endpoint = "https://api.spotify.com/v1/me/top/artists?limit=5"
-
+        
         guard let url = URL(string: endpoint) else {
             throw NSError(domain: "Invalid Endpoint", code: -1)
         }
-
+        
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-
+        
         let (data, _) = try await URLSession.shared.data(for: request)
-
+        
         guard let response = self.parseFavoriteArtistsResponse(with: data) else {
             throw NSError(domain: "Invalid Response", code: -1)
         }
-
+        
         return response.items
     }
     
@@ -266,7 +273,7 @@ final class SpotifyService {
     
     private func parseFavoriteTracksResponse(with data: Data) -> FavoriteTrackResponse? {
         let decoder = JSONDecoder()
-
+        
         do {
             let response = try decoder.decode(FavoriteTrackResponse.self, from: data)
             return response
@@ -278,7 +285,7 @@ final class SpotifyService {
     
     private func parseFavoriteArtistsResponse(with data: Data) -> FavoriteArtistResponse? {
         let decoder = JSONDecoder()
-
+        
         do {
             let response = try decoder.decode(FavoriteArtistResponse.self, from: data)
             return response

@@ -10,6 +10,7 @@ import SwiftUI
 
 final class HomeViewController: UITabBarController {
     
+    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         navigationItem.hidesBackButton = true
@@ -18,6 +19,7 @@ final class HomeViewController: UITabBarController {
         setupTopBorder()
     }
     
+    // MARK: - Setup Methods
     private func setupTabs() {
         let searchVC = SearchViewController()
         searchVC.tabBarItem = UITabBarItem(title: "Search", image: UIImage(systemName: "magnifyingglass"), tag: 0)

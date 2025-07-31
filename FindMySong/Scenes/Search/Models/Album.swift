@@ -7,7 +7,6 @@
 
 import Foundation
 
-// MARK: - Album
 struct Album: Codable {
     let albumType: String?
     let totalTracks: Int?

@@ -7,8 +7,11 @@
 import SwiftUI
 
 struct ProfileHeaderSection: View {
+    // MARK: - Properties
+    
     let profile: UserProfile?
     
+    // MARK: - Body
     var body: some View {
         HStack(alignment: .center) {
             if let imageUrlString = profile?.images?.first?.url,
@@ -31,7 +34,6 @@ struct ProfileHeaderSection: View {
                             .font(.system(size: 64, weight: .bold))
                             .foregroundColor(.gray)
                     )
-                
             }
             
             VStack(alignment: .leading, spacing: 8) {

@@ -2,9 +2,13 @@ import UIKit
 
 class SearchViewController: UIViewController {
     
+    // MARK: - Properties
+    
     private let viewModel = SearchViewModel()
     
     private var data: [MusicCellViewModel] = []
+    
+    // MARK: - Computed Properties
     
     private let titleLabel: UILabel = {
         let titleLabel = UILabel()
@@ -144,7 +148,8 @@ class SearchViewController: UIViewController {
     }()
     
     
-    //MARK: - viewDidLoad
+    //MARK: - Lifecycle
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -161,7 +166,7 @@ class SearchViewController: UIViewController {
         
         view.backgroundColor = .systemBackground
         
-        // MARK:  Stack View Principal
+        // MARK: Main Stack View Setup
         let mainStackView = UIStackView()
         mainStackView.axis = .vertical
         mainStackView.spacing = 0
@@ -227,7 +232,6 @@ class SearchViewController: UIViewController {
         ])
         
         //MARK: Segmented ContentView
-        
         let contentView = UIView()
         
         contentView.addSubview(emptyStateView)
@@ -280,7 +284,13 @@ class SearchViewController: UIViewController {
         bindWithViewModel()
     }
     
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.setNavigationBarHidden(true, animated: false)
+    }
+    
     //MARK: - ViewModelBind
+    
     private func bindWithViewModel() {
         viewModel.showLoading = { [weak self] showLoading in
             DispatchQueue.main.async {
@@ -325,11 +335,7 @@ class SearchViewController: UIViewController {
         }
     }
     
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        navigationController?.setNavigationBarHidden(true, animated: false)
-    }
-    
+    // MARK: - State Handling
     private func showLoading(_ show: Bool) {
         loadingView.isHidden = !show
         show ? spinner.startAnimating() : spinner.stopAnimating()
@@ -339,6 +345,7 @@ class SearchViewController: UIViewController {
         emptyStateView.isHidden = !show
     }
     
+    // MARK: - Actions
     @objc private func onSearchTypeChange(_ sender: UISegmentedControl){
         viewModel.onSearchTypeChange(sender.selectedSegmentIndex)
         
@@ -348,13 +355,18 @@ class SearchViewController: UIViewController {
     }
 }
 
+// MARK: - UISearchBarDelegate
+
 extension SearchViewController: UISearchBarDelegate {
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String){
         viewModel.onSearchTextChange(searchText)
     }
 }
 
+// MARK: - UITableView DataSource & Delegate
 extension SearchViewController: UITableViewDataSource, UITableViewDelegate {
+    
+    //MARK: Datasource
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return data.count
     }
@@ -370,6 +382,7 @@ extension SearchViewController: UITableViewDataSource, UITableViewDelegate {
         return cell
     }
     
+    //MARK: Delegate
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         viewModel.selectItem(at: indexPath.row)
