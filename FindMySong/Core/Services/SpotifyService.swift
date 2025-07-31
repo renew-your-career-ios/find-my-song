@@ -14,7 +14,7 @@ final class SpotifyService {
     private let clientId: String
     private let clientSecret: String
     private let redirectURI = "fms://login/callback"
-    private let scopes = "user-read-private playlist-modify-public playlist-read-public user-follow-read user-read-email"
+    private let scopes = "user-read-private user-follow-read user-read-email user-top-read"
     private let authorizeBaseURL = "https://accounts.spotify.com/authorize"
     private let responseType = "code"
     private let showDialog = "true"
@@ -41,9 +41,10 @@ final class SpotifyService {
             URLQueryItem(name: "client_id", value: clientId),
             URLQueryItem(name: "response_type", value: responseType),
             URLQueryItem(name: "redirect_uri", value: redirectURI),
-            URLQueryItem(name: "scopes", value: scopes),
+            URLQueryItem(name: "scope", value: scopes),
             URLQueryItem(name: "show_dialog", value: showDialog)
         ]
+        
         return components?.url
     }
     
@@ -107,6 +108,67 @@ final class SpotifyService {
         return searchResponse
     }
     
+    func fetchUserProfile(with accessToken: String) async throws -> UserProfile {
+
+        let endpoint = "https://api.spotify.com/v1/me"
+        
+        guard let url = URL(string: endpoint) else {
+            throw NSError(domain: "Invalid Endpoint", code: -1)
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        
+        let (data, _) = try await URLSession.shared.data(for: request)
+        
+        guard let profileResponse = self.parseProfileResponse(with:data) else {
+            throw NSError(domain: "Invalid Response", code: -1)
+        }
+        
+        return profileResponse
+    }
+    
+    func fetchFavoriteTracks(with accessToken: String) async throws -> [FavoriteTrack] {
+        let endpoint = "https://api.spotify.com/v1/me/top/tracks?limit=5"
+
+        guard let url = URL(string: endpoint) else {
+            throw NSError(domain: "Invalid Endpoint", code: -1)
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+
+        let (data, _) = try await URLSession.shared.data(for: request)
+
+        guard let response = self.parseFavoriteTracksResponse(with: data) else {
+            throw NSError(domain: "Invalid Response", code: -1)
+        }
+
+        return response.items
+    }
+    
+    func fetchFavoriteArtists(with accessToken: String) async throws -> [FavoriteArtist] {
+        let endpoint = "https://api.spotify.com/v1/me/top/artists?limit=5"
+
+        guard let url = URL(string: endpoint) else {
+            throw NSError(domain: "Invalid Endpoint", code: -1)
+        }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+
+        let (data, _) = try await URLSession.shared.data(for: request)
+
+        guard let response = self.parseFavoriteArtistsResponse(with: data) else {
+            throw NSError(domain: "Invalid Response", code: -1)
+        }
+
+        return response.items
+    }
+    
     // MARK: - Private Helpers
     private func createRequest(with code: String) -> URLRequest? {
         guard let url = URL(string: tokenBaseURL) else { return nil }
@@ -158,7 +220,7 @@ final class SpotifyService {
         return params.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
     }
     
-    //MARK: Parsers
+    //MARK: - Parsers
     private func parseResponse(with data: Data) -> (accessToken: String, refreshToken: String)? {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let accessToken = json["access_token"] as? String,
@@ -188,6 +250,42 @@ final class SpotifyService {
             return nil
         }
         
+    }
+    
+    private func parseProfileResponse(with data: Data) -> UserProfile? {
+        let decoder = JSONDecoder()
+        
+        do {
+            let response = try decoder.decode(UserProfile.self, from: data)
+            return response
+        } catch {
+            print("Error parsing: \(error)")
+            return nil
+        }
+    }
+    
+    private func parseFavoriteTracksResponse(with data: Data) -> FavoriteTrackResponse? {
+        let decoder = JSONDecoder()
+
+        do {
+            let response = try decoder.decode(FavoriteTrackResponse.self, from: data)
+            return response
+        } catch {
+            print("Error parsing favorite tracks: \(error)")
+            return nil
+        }
+    }
+    
+    private func parseFavoriteArtistsResponse(with data: Data) -> FavoriteArtistResponse? {
+        let decoder = JSONDecoder()
+
+        do {
+            let response = try decoder.decode(FavoriteArtistResponse.self, from: data)
+            return response
+        } catch {
+            print("Error parsing favorite tracks: \(error)")
+            return nil
+        }
     }
 }
 

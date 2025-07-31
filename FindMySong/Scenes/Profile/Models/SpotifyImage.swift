@@ -5,7 +5,7 @@
 //  Created by henrique.cisi on 30/07/25.
 //
 
-struct SpotifyImage: Decodable {
+struct SpotifyImage: Codable {
     let url: String
     let height: Int?
     let width: Int?

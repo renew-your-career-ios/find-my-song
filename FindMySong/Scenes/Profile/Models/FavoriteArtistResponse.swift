@@ -5,9 +5,9 @@
 //  Created by henrique.cisi on 30/07/25.
 //
 
-struct FavoriteTrackResponse: Codable {
+struct FavoriteArtistResponse: Codable {
     let href: String
-    let items: [FavoriteTrack]
+    let items: [FavoriteArtist]
     let limit: Int
     let next: String?
     let offset: Int

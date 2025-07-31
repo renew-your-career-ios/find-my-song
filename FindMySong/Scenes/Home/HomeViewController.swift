@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SwiftUI
 
 final class HomeViewController: UITabBarController {
     
@@ -21,7 +22,8 @@ final class HomeViewController: UITabBarController {
         let searchVC = SearchViewController()
         searchVC.tabBarItem = UITabBarItem(title: "Search", image: UIImage(systemName: "magnifyingglass"), tag: 0)
         
-        let profileVC = UIViewController()
+        let profileSwiftUIView = ProfileView()
+        let profileVC = UIHostingController(rootView: profileSwiftUIView)
         profileVC.tabBarItem = UITabBarItem(title: "Profile", image: UIImage(systemName: "person"), tag: 1)
         
         let settingsVC = SettingsViewController()

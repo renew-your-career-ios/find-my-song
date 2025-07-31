@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct UserProfileModel: Decodable {
+struct UserProfile: Decodable {
     let displayName: String?
     let email: String?
     let externalUrls: ExternalUrls?
