@@ -34,7 +34,6 @@ struct ProfileHeaderSection: View {
                 
             }
             
-            
             VStack(alignment: .leading, spacing: 8) {
                 Text(profile?.displayName ?? "User")
                     .font(.system(size: 32, weight: .bold))

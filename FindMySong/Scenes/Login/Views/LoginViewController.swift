@@ -208,7 +208,9 @@ class LoginViewController: UIViewController {
         super.viewDidAppear(animated)
         view.backgroundColor = .systemBackground
         
-        viewModel.attemptBiometricLogin()
+        if viewModel.canAttemptBiometricLogin {
+            viewModel.attemptBiometricLogin()
+        }
     }
     
     // MARK: - viewDidLayoutSubviews

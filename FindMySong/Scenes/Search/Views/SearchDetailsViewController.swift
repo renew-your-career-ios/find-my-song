@@ -87,77 +87,52 @@ class SearchDetailsViewController: UIViewController {
             mainStackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 24),
             mainStackView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 32),
             mainStackView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -32),
-            mainStackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            mainStackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -24)
         ])
         
         
         //MARK: Spotify Logo
-        let logoView = UIView()
-        
-        logoView.addSubview(spotifyLogo)
-        
+        let logoContainer = UIView()
+        logoContainer.translatesAutoresizingMaskIntoConstraints = false
+        logoContainer.addSubview(spotifyLogo)
+
         NSLayoutConstraint.activate([
-            spotifyLogo.leadingAnchor.constraint(equalTo: logoView.leadingAnchor),
-            spotifyLogo.topAnchor.constraint(equalTo: logoView.topAnchor),
-            spotifyLogo.bottomAnchor.constraint(equalTo: logoView.bottomAnchor),
+            spotifyLogo.leadingAnchor.constraint(equalTo: logoContainer.leadingAnchor),
+            spotifyLogo.topAnchor.constraint(equalTo: logoContainer.topAnchor),
+            spotifyLogo.bottomAnchor.constraint(equalTo: logoContainer.bottomAnchor),
             spotifyLogo.heightAnchor.constraint(equalToConstant: 34),
             spotifyLogo.widthAnchor.constraint(equalToConstant: 123)
         ])
+
+        mainStackView.addArrangedSubview(logoContainer)
         
-        mainStackView.addArrangedSubview(logoView)
+        mainStackView.setCustomSpacing(32, after: logoContainer)
         
         //MARK: Album Image
-        let albumView = UIView()
+        mainStackView.addArrangedSubview(albumLogo)
         
-        albumView.addSubview(albumLogo)
+        mainStackView.setCustomSpacing(32, after: albumLogo)
+
+        // MARK: - TextContaine
+        mainStackView.addArrangedSubview(titleLabel)
         
-        mainStackView.addArrangedSubview(albumView)
+        mainStackView.setCustomSpacing(16, after: titleLabel)
         
-        NSLayoutConstraint.activate([
-            albumLogo.topAnchor.constraint(equalTo: albumView.topAnchor, constant: 32),
-            albumLogo.leadingAnchor.constraint(equalTo: albumView.leadingAnchor),
-            albumLogo.trailingAnchor.constraint(equalTo: albumView.trailingAnchor),
-            albumLogo.bottomAnchor.constraint(equalTo: albumView.bottomAnchor),
-            albumLogo.heightAnchor.constraint(equalToConstant: 330)
-        ])
+        mainStackView.addArrangedSubview(subtitleLabel)
         
-        // MARK: - TextContainer
-        let textContainer = UIView()
-        textContainer.translatesAutoresizingMaskIntoConstraints = false
+        mainStackView.setCustomSpacing(8, after: subtitleLabel)
         
-        textContainer.addSubview(titleLabel)
-        textContainer.addSubview(subtitleLabel)
-        textContainer.addSubview(descriptionLabel)
+        mainStackView.addArrangedSubview(descriptionLabel)
         
-        
-        NSLayoutConstraint.activate([
-            
-            titleLabel.topAnchor.constraint(equalTo: textContainer.topAnchor),
-            titleLabel.leadingAnchor.constraint(equalTo: textContainer.leadingAnchor),
-            titleLabel.trailingAnchor.constraint(equalTo: textContainer.trailingAnchor),
-            
-            
-            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor),
-            subtitleLabel.leadingAnchor.constraint(equalTo: textContainer.leadingAnchor),
-            subtitleLabel.trailingAnchor.constraint(equalTo: textContainer.trailingAnchor),
-            
-            
-            descriptionLabel.topAnchor.constraint(equalTo: subtitleLabel.bottomAnchor, constant: 8),
-            descriptionLabel.leadingAnchor.constraint(equalTo: textContainer.leadingAnchor),
-            descriptionLabel.trailingAnchor.constraint(equalTo: textContainer.trailingAnchor),
-            
-            
-            descriptionLabel.bottomAnchor.constraint(equalTo: textContainer.bottomAnchor, constant: -114)
-        ])
-        
-        
-        mainStackView.addArrangedSubview(textContainer)
+        mainStackView.setCustomSpacing(96, after: descriptionLabel)
         
         mainStackView.addArrangedSubview(openWithSpotifyButton)
         
         NSLayoutConstraint.activate([
             openWithSpotifyButton.heightAnchor.constraint(equalToConstant: 50)
         ])
+        
+        mainStackView.setCustomSpacing(32, after: openWithSpotifyButton)
         
         configureView()
     }

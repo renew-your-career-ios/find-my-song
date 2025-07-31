@@ -118,6 +118,15 @@ class SearchViewController: UIViewController {
         return spinner
     }()
     
+    private let loadingLabel: UILabel = {
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.text = "Searching ..."
+        label.font = .systemFont(ofSize: 17, weight: .regular)
+        label.textColor = .gray
+        return label
+    }()
+    
     private let emptyStateView: UIView = {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -229,6 +238,7 @@ class SearchViewController: UIViewController {
         contentView.addSubview(loadingView)
         
         loadingView.addSubview(spinner)
+        loadingView.addSubview(loadingLabel)
         
         contentView.addSubview(tableView)
         
@@ -247,23 +257,24 @@ class SearchViewController: UIViewController {
             emptyIcon.heightAnchor.constraint(equalToConstant: 100),
             emptyIcon.widthAnchor.constraint(equalToConstant: 100),
             
-            emptyListMessage.topAnchor.constraint(equalTo: contentView.topAnchor),
+            emptyListMessage.topAnchor.constraint(equalTo: emptyIcon.bottomAnchor, constant: 16),
             emptyListMessage.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             emptyListMessage.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            emptyListMessage.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             
             loadingView.topAnchor.constraint(equalTo: contentView.topAnchor),
             loadingView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             loadingView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             loadingView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             
-            spinner.centerXAnchor.constraint(equalTo: loadingView.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: loadingView.centerYAnchor),
+            spinner.centerXAnchor.constraint(equalTo: loadingView.centerXAnchor, constant: -40),
+            loadingLabel.centerYAnchor.constraint(equalTo: loadingView.centerYAnchor),
+            loadingLabel.leadingAnchor.constraint(equalTo: spinner.trailingAnchor, constant: 12),
             
             tableView.topAnchor.constraint(equalTo: contentView.topAnchor),
             tableView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             tableView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
         ])
         
         bindWithViewModel()
@@ -288,6 +299,21 @@ class SearchViewController: UIViewController {
                 self?.data = cellViewModels
                 self?.tableView.isHidden = cellViewModels.isEmpty
                 self?.tableView.reloadData()
+            }
+        }
+        
+        viewModel.onSearchTypeChanged = { [weak self] selectedIndex in
+            DispatchQueue.main.async {
+                switch selectedIndex {
+                case 0:
+                    self?.emptyListMessage.text = "Nothing here. Try searching for a band."
+                case 1:
+                    self?.emptyListMessage.text = "Nothing here. Try searching for a song."
+                case 2:
+                    self?.emptyListMessage.text = "Nothing here. Try searching for an album."
+                default:
+                    self?.emptyListMessage.text = "Nothing here. Try searching."
+                }
             }
         }
         

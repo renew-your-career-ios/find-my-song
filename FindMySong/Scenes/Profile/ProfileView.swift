@@ -15,11 +15,19 @@ struct ProfileView: View {
         Group {
             if viewModel.isLoading {
                 VStack {
-                    Spacer()
-                    ProgressView("Loading profile...")
-                        .progressViewStyle(CircularProgressViewStyle())
-                    Spacer()
-                }
+                        Spacer()
+                        HStack(spacing: 12) {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: .gray))
+                                .scaleEffect(1.2)
+                            Text("Loading profile...")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundColor(.gray)
+                        }
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(.systemBackground))
             }
             else {
                 ScrollView {
@@ -27,12 +35,12 @@ struct ProfileView: View {
                         ProfileHeaderSection(profile: viewModel.profile)
                         FavoriteSongsSection(trackList: viewModel.favoriteTracks)
                         FavoriteBandsSection(artistList: viewModel.favoriteArtists)
-                        SpotifyButton()
                     }
                     .padding()
                     .background(Color.white)
                 }
                 .padding(.horizontal, 16)
+                SpotifyButton()
             }
         }
         .navigationBarTitleDisplayMode(.inline)

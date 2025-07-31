@@ -22,11 +22,7 @@ final class LoginViewModel {
     
     // MARK: - Public Methods
     func attemptBiometricLogin() {
-        let didLogout = UserDefaults.standard.bool(forKey: "loggedOut")
-        
-        guard hasBiometricPreference, !didLogout  else { return }
-        
-        BiometryService.shared.authenticateUser {result in
+        BiometryService.shared.authenticateUser { result in
             switch result {
             case .success:
                 self.handleBiometricSuccess()
@@ -34,7 +30,10 @@ final class LoginViewModel {
                 self.handleLoginError()
             }
         }
-        
+    }
+    
+    var canAttemptBiometricLogin: Bool {
+        return hasBiometricPreference && !UserDefaults.standard.bool(forKey: "loggedOut")
     }
     
     // MARK: - Token Handling

@@ -14,6 +14,7 @@ final class SearchViewModel {
     var showEmptyState: ((Bool) -> Void)?
     var onDataUpdate: (([MusicCellViewModel]) -> Void)?
     var onItemSelected: ((SearchResultItem) -> Void)?
+    var onSearchTypeChanged: ((Int) -> Void)?
     
     private let spotifyService = SpotifyService.shared
     
@@ -76,6 +77,8 @@ final class SearchViewModel {
         default:
             break
         }
+        
+        onSearchTypeChanged?(index)
     }
     
     func onSearchTextChange(_ searchText: String, ){
