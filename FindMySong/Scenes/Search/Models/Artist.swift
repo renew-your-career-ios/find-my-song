@@ -24,9 +24,3 @@ struct Artist: Codable {
         case followers, genres, href, id, images, name, popularity, type, uri
     }
 }
-
-// MARK: - Followers
-struct Followers: Codable {
-    let href: String?
-    let total: Int?
-}

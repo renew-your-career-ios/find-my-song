@@ -13,7 +13,7 @@ struct Track: Codable {
     let artists: [Artist]?
     let discNumber, durationMS: Int?
     let explicit: Bool?
-    let externalIDS: ExternalIDS?
+    let externalIDS: ExternalIds?
     let externalUrls: ExternalUrls?
     let href: String?
     let id: String?
@@ -41,7 +41,3 @@ struct Track: Codable {
     }
 }
 
-// MARK: - ExternalIDS
-struct ExternalIDS: Codable {
-    let isrc: String
-}
