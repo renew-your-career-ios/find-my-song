@@ -8,19 +8,22 @@
 import LocalAuthentication
 
 final class BiometryService {
-
+    // MARK: - Types
+    
     enum BiometryResult {
         case success
         case failure(Error?)
         case notAvailable
     }
 
+    // MARK: - Properties
+    
     static let shared = BiometryService()
 
     private let context = LAContext()
 
-    private init() {}
-
+    // MARK: - Public Methods
+    
     func isBiometryAvailable() -> Bool {
         var error: NSError?
         return context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)

@@ -5,9 +5,11 @@
 import UIKit
 import SafariServices
 
-class ViewController: UIViewController, SpotifyWebViewControllerDelegate{
+class LoginViewController: UIViewController {
     
-    //MARK: Computed properties
+    private let viewModel = LoginViewModel()
+    
+    //MARK: - Computed properties
     private lazy var containerView: UIView = {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -15,13 +17,13 @@ class ViewController: UIViewController, SpotifyWebViewControllerDelegate{
     }()
     
     private lazy var loadingView: UIView = {
-            let view = UIView()
-            view.translatesAutoresizingMaskIntoConstraints = false
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
         view.backgroundColor = .systemBackground
-            view.isHidden = true
-            return view
-        }()
-
+        view.isHidden = true
+        return view
+    }()
+    
     private lazy var spinner: UIActivityIndicatorView = {
         let spinner = UIActivityIndicatorView(style: .large)
         spinner.translatesAutoresizingMaskIntoConstraints = false
@@ -35,15 +37,13 @@ class ViewController: UIViewController, SpotifyWebViewControllerDelegate{
             message: "Você deseja usar biometria para logar da próxima vez?",
             preferredStyle: .alert
         )
-
         alert.addAction(UIAlertAction(title: "Não", style: .default) { _ in
             UserDefaults.standard.set(false, forKey: "prefersBiometricAuthentication")
         })
-
         alert.addAction(UIAlertAction(title: "Sim", style: .default) { _ in
             UserDefaults.standard.set(true, forKey: "prefersBiometricAuthentication")
         })
-
+        
         return alert
     }
     
@@ -67,7 +67,7 @@ class ViewController: UIViewController, SpotifyWebViewControllerDelegate{
         return alert
     }
     
-    // MARK: viewDidLoad
+    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -170,33 +170,54 @@ class ViewController: UIViewController, SpotifyWebViewControllerDelegate{
             loginLaterButton.bottomAnchor.constraint(equalTo: buttonsView.bottomAnchor, constant: -65),
             loginLaterButton.heightAnchor.constraint(equalToConstant: 50)
         ])
+        
+        bindWithViewModel()
     }
     
-    // MARK: viewDidAppear
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         view.backgroundColor = .systemBackground
         
-        let hasBiometryPreference = UserDefaults.standard.bool(forKey: "prefersBiometricAuthentication")
-        
-        if(hasBiometryPreference){
-            BiometryService.shared.authenticateUser {result in
-                switch result {
-                case .success:
-                    self.handleBiometricSuccess()
-                default:
-                    self.handleLoginError()
-                }
-            }
+        if viewModel.canAttemptBiometricLogin {
+            viewModel.attemptBiometricLogin()
         }
     }
-
+    
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         containerView.layoutIfNeeded()
         setupTextWithGradient()
     }
+    
+    //MARK: - ViewModelBind
+    private func bindWithViewModel() {
+        viewModel.showLoading = { [weak self] showLoading in
+            DispatchQueue.main.async {
+                self?.showLoading(showLoading)
+            }
+        }
+        
+        viewModel.showLoginError = { [weak self] in
+            DispatchQueue.main.async {
+                self?.handleLoginError()
+            }
+        }
+        
+        viewModel.showBiometricsError = { [weak self]  in
+            DispatchQueue.main.async {
+                self?.handleBiometricLoginError()
+            }
+        }
+        
+        viewModel.navigateToHome = {[weak self] in
+            DispatchQueue.main.async {
+                self?.navigateToHome()
+            }
+        }
+        
+    }
 
+    // MARK: - Setup Methods
     private func setupTextWithGradient() {
         containerView.subviews.forEach { $0.removeFromSuperview() }
         containerView.layer.sublayers?.forEach { $0.removeFromSuperlayer() }
@@ -268,9 +289,9 @@ class ViewController: UIViewController, SpotifyWebViewControllerDelegate{
         containerView.layer.addSublayer(gradientLayer)
     }
     
-    //  MARK:  Button Methods
+    // MARK: - Actions
     @objc private func onLoginWithSpotifyPressed() {
-        let webVC = SpotifyWebViewController()
+        let webVC = SpotifyLoginViewController()
         webVC.delegate = self
         
         let nav = UINavigationController(rootViewController: webVC)
@@ -278,77 +299,23 @@ class ViewController: UIViewController, SpotifyWebViewControllerDelegate{
         present(nav, animated: true)
     }
     
-    // MARK: Login - Webview methods
-    func spotifyWebViewController(_ controller: SpotifyWebViewController, didReceiveCode code: String) {
-        guard !code.isEmpty else {
-            handleLoginError()
-            return
-        }
-        
-        fetchTokens(with: code)
-    }
-    
-    private func fetchTokens(with code: String) {
-        showLoading(true)
-        
-        Task {
-            defer {
-                showLoading(false)
-            }
-            
-            do {
-                let (accessToken, refreshToken) = try await SpotifyService.shared.requestAccessToken(withCode: code)
-                handleSuccessfulLogin(accessToken: accessToken, refreshToken: refreshToken)
-            } catch {
-                handleLoginError()
-            }
-        }
-    }
-    
-    // MARK: Login - Biometric methods
-    private func handleBiometricSuccess() {
-        guard let savedToken = KeyChainService.read(forKey: "refreshToken") else {
-            handleLoginError()
-            return
-        }
-        
-        fetchTokensOnRefresh(with: savedToken)
-    }
-    
-    private func fetchTokensOnRefresh(with savedToken: String) {
-        showLoading(true)
-        
-        Task {
-            defer {
-                showLoading(false)
-            }
-            
-            do {
-                let (accessToken, maybeNewRefreshToken) = try await SpotifyService.shared.refreshToken(with: savedToken)
-                handleSuccessfulLogin(accessToken: accessToken,refreshToken: maybeNewRefreshToken ?? savedToken)
-                
-            } catch {
-                handleBiometricLoginError()
-            }
-        }
-    }
-    
-    //MARK: Private helpers
-    private func handleSuccessfulLogin(accessToken: String, refreshToken: String) {
-        let accessSaved = KeyChainService.create(value: accessToken, forKey: "accessToken")
-        let refreshSaved = KeyChainService.create(value: refreshToken, forKey: "refreshToken")
-        
-        guard accessSaved, refreshSaved else { return }
-        
-        navigateToSearch()
-    }
-    
+    // MARK: - State Handling
     private func showLoading(_ show: Bool) {
         loadingView.isHidden = !show
         show ? spinner.startAnimating() : spinner.stopAnimating()
     }
     
-    //MARK: Error Alerts
+    private func navigateToHome() {
+        let homeVC = HomeViewController()
+        navigationController?.pushViewController(homeVC, animated: true)
+        
+        if(!viewModel.hasBiometricPreference){
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                self.present(self.biometricPromptAlert, animated: true)
+            }
+        }
+    }
+    
     private func handleLoginError() {
         present(loginErrorAlert, animated: true)
     }
@@ -356,18 +323,16 @@ class ViewController: UIViewController, SpotifyWebViewControllerDelegate{
     private func handleBiometricLoginError() {
         present(biometricErrorAlert, animated: true)
     }
-    
-    //MARK: Navigation
-    private func navigateToSearch() {
-        let searchVC = SearchViewController()
-        navigationController?.pushViewController(searchVC, animated: true)
-        
-        let hasBiometryPreference = UserDefaults.standard.bool(forKey: "prefersBiometricAuthentication")
-        
-        if(!hasBiometryPreference){
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                self.present(self.biometricPromptAlert, animated: true)
-            }
+}
+
+// MARK:  - SpotifyWebViewControllerDelegate
+extension LoginViewController: SpotifyLoginViewControllerDelegate {
+    func spotifyLoginViewController(_ controller: SpotifyLoginViewController, didReceiveCode code: String) {
+        guard !code.isEmpty else {
+            handleLoginError()
+            return
         }
+        
+        viewModel.fetchTokens(with: code)
     }
 }

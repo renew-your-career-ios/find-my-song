@@ -8,6 +8,8 @@
 import Foundation
 import Security
 
+// MARK: - Keychain Operation Type
+
 enum KeychainOperation: String {
     case add = "add"
     case delete = "delete"
@@ -15,9 +17,11 @@ enum KeychainOperation: String {
     case read = "read"
 }
 
+// MARK: - KeyChain Service
+
 enum KeyChainService {
     
-    //MARK: Keychain public methods
+    // MARK: - Public Methods
     static func create(value: String, forKey key: String) -> Bool {
         
         guard let data = value.data(using: .utf8) else { return false}
@@ -72,7 +76,7 @@ enum KeyChainService {
         return checkOperationStatus(hasRemoved, operation: .delete)
     }
     
-    //MARK: Private helpers
+    // MARK: - Private Helpers
     private static func formatQuery(forKey key: String) -> [String: Any] {
         return [
             kSecClass as String: kSecClassGenericPassword,

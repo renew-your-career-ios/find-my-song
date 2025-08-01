@@ -8,16 +8,20 @@
 import UIKit
 import WebKit
 
-protocol SpotifyWebViewControllerDelegate: AnyObject {
-    func spotifyWebViewController(_ controller: SpotifyWebViewController, didReceiveCode code: String)
+// MARK: - Delegate Protocol
+protocol SpotifyLoginViewControllerDelegate: AnyObject {
+    func spotifyLoginViewController(_ controller: SpotifyLoginViewController, didReceiveCode code: String)
 }
 
-class SpotifyWebViewController: UIViewController, WKNavigationDelegate {
+class SpotifyLoginViewController: UIViewController, WKNavigationDelegate {
     
+    // MARK: - Properties
     private var webView: WKWebView!
+    private let viewModel = SpotifyLoginViewModel()
     
-    weak var delegate: SpotifyWebViewControllerDelegate?
+    weak var delegate: SpotifyLoginViewControllerDelegate?
     
+    // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Login with Spotify"
@@ -36,12 +40,12 @@ class SpotifyWebViewController: UIViewController, WKNavigationDelegate {
             webView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         
-        if let url = SpotifyService.shared.getSpotifyAuthURL() as URL? {
+        if let url = viewModel.authURL {
             webView.load(URLRequest(url: url))
         }
     }
     
-    // MARK: - Interceptor method
+    // MARK: - WKNavigationDelegate
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         
         guard let url = navigationAction.request.url else {
@@ -49,15 +53,12 @@ class SpotifyWebViewController: UIViewController, WKNavigationDelegate {
             return
         }
         
-        let service = SpotifyService.shared
-        
-        if service.isSpotifyCallbackUrlValid(url),
-           let code = service.getSpotifyAccessCode(from: url) {
-            
-            delegate?.spotifyWebViewController(self, didReceiveCode: code)
+        if let code = viewModel.handleRedirectURL(url) {
+            delegate?.spotifyLoginViewController(self, didReceiveCode: code)
             dismiss(animated: true)
             decisionHandler(.cancel)
-        } else {
+        }
+        else {
             decisionHandler(.allow)
         }
     }
